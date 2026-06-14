@@ -116,8 +116,8 @@ def decode_access_token(token: str) -> dict:
     """
     # claims_requests wymusza weryfikację exp i obecność wymaganych pól
     from joserfc.jwt import JWTClaimsRegistry
-    claims_requests = JWTClaimsRegistry(now_leeway=0)
     token_obj = jwt.decode(token, _jwt_key, algorithms=[JWT_ALGORITHM])
+    claims_requests = JWTClaimsRegistry()
     claims_requests.validate(token_obj.claims)
     return token_obj.claims
 
