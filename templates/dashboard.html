@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Panel — Helpdesk{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h1>Panel główny</h1>
+</div>
+
+<p class="section-label">Statystyki zgłoszeń</p>
+<div class="stat-grid">
+  <a href="/tickets?status=OPEN" class="stat-card c-blue">
+    <span class="stat-num">{{ open_count }}</span>
+    <span class="stat-lbl">Otwarte</span>
+  </a>
+  <a href="/tickets?status=IN_PROGRESS" class="stat-card c-amber">
+    <span class="stat-num">{{ in_progress_count }}</span>
+    <span class="stat-lbl">W trakcie</span>
+  </a>
+  <a href="/tickets?status=CLOSED" class="stat-card c-green">
+    <span class="stat-num">{{ closed_count }}</span>
+    <span class="stat-lbl">Ukończone</span>
+  </a>
+</div>
+
+<p class="section-label">Akcje</p>
+<div class="action-grid">
+  <a href="/tickets" class="action-card">
+    <div class="action-icon blue">+</div>
+    <h3>Stwórz zgłoszenie</h3>
+    <p>Zgłoś nowy problem lub prośbę o wsparcie technicze</p>
+  </a>
+  <a href="/tickets" class="action-card">
+    <div class="action-icon amber">&#9654;</div>
+    <h3>Podgląd zgłoszeń</h3>
+    <p>Sprawdź status i postęp swoich aktywnych zgłoszeń</p>
+  </a>
+  <a href="/tickets?status=CLOSED" class="action-card">
+    <div class="action-icon green">&#10003;</div>
+    <h3>Ukończone zgłoszenia</h3>
+    <p>Przeglądaj historię zamkniętych i rozwiązanych spraw</p>
+  </a>
+  {% if role in ('admin', 'operator') %}
+  <a href="/tickets?status=OPEN" class="action-card">
+    <div class="action-icon red">!</div>
+    <h3>Do przyjęcia</h3>
+    <p>Otwarte zgłoszenia oczekujące na przyjęcie przez operatora</p>
+  </a>
+  {% endif %}
+</div>
+
+{% endblock %}

@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Zgłoszenia — Helpdesk{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h1>Zgłoszenia</h1>
+</div>
+
+{# ── Filtr statusu ─────────────────────────────────────────────────────── #}
+<div class="filters">
+  <a href="/tickets"                class="filter-btn{% if not status_filter %} active{% endif %}">Wszystkie</a>
+  <a href="/tickets?status=OPEN"        class="filter-btn{% if status_filter == 'OPEN' %} active{% endif %}">Otwarte</a>
+  <a href="/tickets?status=IN_PROGRESS" class="filter-btn{% if status_filter == 'IN_PROGRESS' %} active{% endif %}">W trakcie</a>
+  <a href="/tickets?status=CLOSED"      class="filter-btn{% if status_filter == 'CLOSED' %} active{% endif %}">Ukończone</a>
+</div>
+
+{# ── Formularz tworzenia zgłoszenia ─────────────────────────────────────── #}
+<div class="card" style="margin-bottom:1.5rem">
+  <details>
+    <summary class="btn btn-primary">+ Nowe zgłoszenie</summary>
+    <div class="create-body">
+      <form method="post" action="/tickets" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <div class="form-group">
+          <label for="title">Tytuł <small>(max 200 znaków)</small></label>
+          <input type="text" id="title" name="title" required maxlength="200"
+                 placeholder="Krótki opis problemu">
+        </div>
+        <div class="form-group">
+          <label for="description">Opis <small>(max 5000 znaków)</small></label>
+          <textarea id="description" name="description" required maxlength="5000"
+                    placeholder="Szczegółowy opis problemu, kroki do odtworzenia..."></textarea>
+        </div>
+        <div class="form-group">
+          <label for="priority">Priorytet</label>
+          <select id="priority" name="priority">
+            <option value="LOW">Niski</option>
+            <option value="MEDIUM" selected>Średni</option>
+            <option value="HIGH">Wysoki</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary">Wyślij zgłoszenie</button>
+      </form>
+    </div>
+  </details>
+</div>
+
+{# ── Lista zgłoszeń ─────────────────────────────────────────────────────── #}
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Tytuł</th>
+          <th>Priorytet</th>
+          <th>Status</th>
+          {% if role in ('admin', 'operator') %}<th>Zgłaszający</th>{% endif %}
+          <th>Data</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in tickets %}
+        <tr>
+          <td><a href="/tickets/{{ t.id }}">{{ t.title }}</a></td>
+          <td>
+            {% if t.priority == 'HIGH' %}
+              <span class="badge badge-high">Wysoki</span>
+            {% elif t.priority == 'MEDIUM' %}
+              <span class="badge badge-medium">Średni</span>
+            {% else %}
+              <span class="badge badge-low">Niski</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if t.status == 'OPEN' %}
+              <span class="badge badge-open">Otwarte</span>
+            {% elif t.status == 'IN_PROGRESS' %}
+              <span class="badge badge-progress">W trakcie</span>
+            {% else %}
+              <span class="badge badge-closed">Ukończone</span>
+            {% endif %}
+          </td>
+          {% if role in ('admin', 'operator') %}
+          <td>{{ t.author }}</td>
+          {% endif %}
+          <td>{{ t.created_at[:10] }}</td>
+        </tr>
+        {% else %}
+        <tr><td class="empty-cell" colspan="5">Brak zgłoszeń</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}

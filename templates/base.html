@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Helpdesk{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<nav class="nav">
+  <a href="/dashboard" class="nav-brand">Helpdesk</a>
+  <a href="/dashboard" class="nav-link{% if active == 'dashboard' %} active{% endif %}">Panel</a>
+  <a href="/tickets"   class="nav-link{% if active == 'tickets'   %} active{% endif %}">Zgłoszenia</a>
+  {% if role in ('admin', 'operator') %}
+  <a href="/tickets?status=OPEN" class="nav-link{% if active == 'open' %} active{% endif %}">Do przyjęcia</a>
+  {% endif %}
+  <span class="nav-spacer"></span>
+  <span class="nav-role role-chip">{{ role }}</span>
+  <a href="/logout" class="nav-link nav-logout">Wyloguj</a>
+</nav>
+<main>
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

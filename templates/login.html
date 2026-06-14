@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Logowanie — Helpdesk</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="login-wrap">
+  <div class="login-box">
+    <h1 class="login-title">Helpdesk</h1>
+    <p class="login-sub">Zaloguj się do systemu</p>
+
+    {% if error %}
+    <div class="error-banner" role="alert">{{ error }}</div>
+    {% endif %}
+
+    <form method="post" action="/login" autocomplete="off" novalidate>
+      <div class="form-group">
+        <label for="email">Adres e-mail</label>
+        <input type="email" id="email" name="email" required
+               autocomplete="username" maxlength="254" placeholder="twoj@email.pl">
+      </div>
+      <div class="form-group">
+        <label for="password">Hasło</label>
+        <input type="password" id="password" name="password" required
+               autocomplete="current-password" maxlength="72" placeholder="••••••••">
+      </div>
+      <button type="submit" class="btn btn-primary btn-full login-mt">
+        Zaloguj się
+      </button>
+    </form>
+  </div>
+</div>
+</body>
+</html>

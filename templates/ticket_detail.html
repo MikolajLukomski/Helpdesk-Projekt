@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}Zgłoszenie — Helpdesk{% endblock %}
+{% block content %}
+
+{# ── Ustal klasy kroków na podstawie statusu ──────────────────────────── #}
+{% if ticket.status == 'OPEN' %}
+  {% set s1 = 'active' %}{% set s2 = '' %}{% set s3 = '' %}
+  {% set l1 = '' %}{% set l2 = '' %}
+{% elif ticket.status == 'IN_PROGRESS' %}
+  {% set s1 = 'done' %}{% set s2 = 'active' %}{% set s3 = '' %}
+  {% set l1 = 'done' %}{% set l2 = '' %}
+{% else %}
+  {% set s1 = 'done' %}{% set s2 = 'done' %}{% set s3 = 'done' %}
+  {% set l1 = 'done' %}{% set l2 = 'done' %}
+{% endif %}
+
+<div class="page-header">
+  <div>
+    <a href="/tickets" class="btn btn-ghost btn-sm">&#8592; Wróć</a>
+    <h1 style="margin-top:.5rem">{{ ticket.title }}</h1>
+  </div>
+  <div>
+    {% if ticket.priority == 'HIGH' %}
+      <span class="badge badge-high">Wysoki priorytet</span>
+    {% elif ticket.priority == 'MEDIUM' %}
+      <span class="badge badge-medium">Średni priorytet</span>
+    {% else %}
+      <span class="badge badge-low">Niski priorytet</span>
+    {% endif %}
+  </div>
+</div>
+
+{# ── Progress tracker ─────────────────────────────────────────────────── #}
+<div class="card" style="margin-bottom:1rem">
+  <p class="section-label" style="margin-top:0">Status realizacji</p>
+  <div class="progress-track">
+    <div class="p-step">
+      <div class="p-dot {{ s1 }}">{% if s1 == 'done' %}&#10003;{% else %}1{% endif %}</div>
+      <span class="p-lbl">Przyjęte</span>
+    </div>
+    <div class="p-line {{ l1 }}"></div>
+    <div class="p-step">
+      <div class="p-dot {{ s2 }}">{% if s2 == 'done' %}&#10003;{% else %}2{% endif %}</div>
+      <span class="p-lbl">W trakcie</span>
+    </div>
+    <div class="p-line {{ l2 }}"></div>
+    <div class="p-step">
+      <div class="p-dot {{ s3 }}">{% if s3 == 'done' %}&#10003;{% else %}3{% endif %}</div>
+      <span class="p-lbl">Ukończone</span>
+    </div>
+  </div>
+
+  {# ── Info grid ─────────────────────────────────────────────────────── #}
+  <div class="info-grid">
+    <div class="info-item">
+      <span class="info-lbl">Zgłaszający</span>
+      <span class="info-val">{{ ticket.author }}</span>
+    </div>
+    <div class="info-item">
+      <span class="info-lbl">Operator</span>
+      <span class="info-val">{{ ticket.operator_email if ticket.operator_email else '—' }}</span>
+    </div>
+    <div class="info-item">
+      <span class="info-lbl">Utworzone</span>
+      <span class="info-val">{{ ticket.created_at[:16] | replace('T', ' ') }}</span>
+    </div>
+    <div class="info-item">
+      <span class="info-lbl">Ostatnia aktualizacja</span>
+      <span class="info-val">{{ ticket.updated_at[:16] | replace('T', ' ') }}</span>
+    </div>
+  </div>
+
+  {# ── Akcje operatora / admina ──────────────────────────────────────── #}
+  {% if role in ('admin', 'operator') %}
+  <div class="actions-row">
+    {% if ticket.status == 'OPEN' %}
+    <form method="post" action="/tickets/{{ ticket.id }}/status">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="new_status" value="IN_PROGRESS">
+      <button type="submit" class="btn btn-warning">&#9654; Przyjmij zgłoszenie</button>
+    </form>
+    {% endif %}
+
+    {% if ticket.status == 'IN_PROGRESS' %}
+    <form method="post" action="/tickets/{{ ticket.id }}/status">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="new_status" value="CLOSED">
+      <button type="submit" class="btn btn-success">&#10003; Zamknij zgłoszenie</button>
+    </form>
+    {% endif %}
+
+    {% if ticket.status == 'CLOSED' %}
+    <form method="post" action="/tickets/{{ ticket.id }}/status">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="new_status" value="OPEN">
+      <button type="submit" class="btn btn-ghost">&#8635; Otwórz ponownie</button>
+    </form>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+
+{# ── Opis zgłoszenia ──────────────────────────────────────────────────── #}
+<div class="card" style="margin-bottom:1rem">
+  <p class="section-label" style="margin-top:0">Opis</p>
+  <div class="desc-box">{{ ticket.description }}</div>
+</div>
+
+{# ── Edycja (tylko admin) ─────────────────────────────────────────────── #}
+{% if role == 'admin' %}
+<div class="card">
+  <details>
+    <summary class="btn btn-ghost btn-sm">&#9998; Edytuj zgłoszenie (admin)</summary>
+    <div class="create-body">
+      <form method="post" action="/tickets/{{ ticket.id }}/edit" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <div class="form-group">
+          <label for="edit-title">Tytuł</label>
+          <input type="text" id="edit-title" name="title" required maxlength="200"
+                 value="{{ ticket.title }}">
+        </div>
+        <div class="form-group">
+          <label for="edit-description">Opis</label>
+          <textarea id="edit-description" name="description" required
+                    maxlength="5000">{{ ticket.description }}</textarea>
+        </div>
+        <div class="form-group">
+          <label for="edit-priority">Priorytet</label>
+          <select id="edit-priority" name="priority">
+            <option value="LOW"    {% if ticket.priority == 'LOW'    %}selected{% endif %}>Niski</option>
+            <option value="MEDIUM" {% if ticket.priority == 'MEDIUM' %}selected{% endif %}>Średni</option>
+            <option value="HIGH"   {% if ticket.priority == 'HIGH'   %}selected{% endif %}>Wysoki</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary">Zapisz zmiany</button>
+      </form>
+    </div>
+  </details>
+</div>
+{% endif %}
+
+{% endblock %}
