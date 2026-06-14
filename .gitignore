@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+*.pyo
+helpdesk.db
+.env
+*.env
